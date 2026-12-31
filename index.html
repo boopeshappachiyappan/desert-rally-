@@ -5,12 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Desert Rally</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: #1c140d;
       color: #fef3c7;
@@ -23,7 +18,6 @@
       justify-content: center;
       user-select: none;
     }
-
     .game-wrapper {
       position: relative;
       width: min(960px, 96vw);
@@ -34,13 +28,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
       background: #e7c27d;
     }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
+    canvas { display: block; width: 100%; height: 100%; }
     .hud {
       position: absolute;
       top: 12px;
@@ -52,33 +40,19 @@
       gap: 10px;
       pointer-events: none;
     }
-
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .hud-group { display: flex; align-items: center; gap: 10px; }
     .stat {
-      background: rgba(28, 20, 13, 0.82);
+      background: rgba(28, 20, 13, 0.85);
       border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 8px;
       padding: 6px 12px;
       font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.4px;
       display: flex;
       align-items: center;
       gap: 8px;
-      backdrop-filter: blur(4px);
     }
-
-    .stat-label {
-      color: #fcd34d;
-      font-size: 12px;
-      text-transform: uppercase;
-    }
-
+    .stat-label { color: #fcd34d; font-size: 12px; text-transform: uppercase; }
     .fuel-bar-wrap {
       width: 90px;
       height: 10px;
@@ -86,14 +60,7 @@
       border-radius: 999px;
       overflow: hidden;
     }
-
-    .fuel-bar {
-      height: 100%;
-      width: 100%;
-      background: #22c55e;
-      transition: width 0.08s linear, background-color 0.2s ease;
-    }
-
+    .fuel-bar { height: 100%; width: 100%; background: #22c55e; transition: width 0.1s linear; }
     .btn {
       pointer-events: auto;
       background: #f59e0b;
@@ -105,22 +72,33 @@
       font-weight: 800;
       cursor: pointer;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
-
-    .btn:hover {
-      background: #fbbf24;
+    .btn:hover { background: #fbbf24; }
+    .fork-prompt {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 12px;
+      z-index: 5;
     }
-
-    .btn:active {
-      transform: translateY(1px);
+    .fork-prompt.visible { display: flex; }
+    .fork-btn {
+      background: rgba(28, 20, 13, 0.92);
+      color: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
-
+    .fork-btn:hover { background: #92400e; }
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(28, 20, 13, 0.72);
+      background: rgba(28, 20, 13, 0.78);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -132,38 +110,20 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
-
-    .overlay.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .overlay h1 {
-      font-size: 34px;
-      color: #fbbf24;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-    }
-
-    .overlay p {
-      font-size: 16px;
-      color: #fef3c7;
-      max-width: 420px;
-      line-height: 1.45;
-    }
-
+    .overlay.visible { opacity: 1; pointer-events: auto; }
+    .overlay h1 { font-size: 32px; color: #fbbf24; text-transform: uppercase; }
+    .overlay p { font-size: 16px; max-width: 440px; line-height: 1.45; }
     .controls-hint {
       position: absolute;
       bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(28, 20, 13, 0.72);
+      background: rgba(28, 20, 13, 0.75);
       color: #fde68a;
       font-size: 12px;
       padding: 5px 12px;
       border-radius: 999px;
       pointer-events: none;
-      letter-spacing: 0.3px;
     }
   </style>
 </head>
@@ -173,34 +133,29 @@
 
     <div class="hud">
       <div class="hud-group">
-        <div class="stat">
-          <span class="stat-label">Score</span>
-          <span id="scoreVal">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">Time</span>
-          <span id="timerVal">0.0s</span>
-        </div>
+        <div class="stat"><span class="stat-label">Score</span><span id="scoreVal">0</span></div>
+        <div class="stat"><span class="stat-label">Time</span><span id="timerVal">0.0s</span></div>
         <div class="stat">
           <span class="stat-label">Fuel</span>
           <span id="fuelVal">60</span>
-          <div class="fuel-bar-wrap">
-            <div id="fuelBar" class="fuel-bar"></div>
-          </div>
+          <div class="fuel-bar-wrap"><div id="fuelBar" class="fuel-bar"></div></div>
         </div>
       </div>
       <button id="restartBtn" class="btn">Restart (R)</button>
     </div>
 
+    <div id="forkPrompt" class="fork-prompt">
+      <button id="chooseLeftBtn" class="fork-btn">A: Slow Sand (20)</button>
+      <button id="chooseRightBtn" class="fork-btn">D: Fast Rock (30)</button>
+    </div>
+
     <div id="overlay" class="overlay">
       <h1 id="overlayTitle">Desert Rally</h1>
       <p id="overlayText"></p>
-      <button id="overlayRestartBtn" class="btn">Play Again</button>
+      <button id="overlayRestartBtn" class="btn">Restart</button>
     </div>
 
-    <div class="controls-hint">
-      Drive: Arrow Keys / WASD &nbsp;|&nbsp; Restart: R
-    </div>
+    <div class="controls-hint">At Fork: A / D or Tap Route &nbsp;|&nbsp; Restart: R</div>
   </div>
 
   <script>
@@ -211,6 +166,9 @@
     const timerEl = document.getElementById("timerVal");
     const fuelEl = document.getElementById("fuelVal");
     const fuelBarEl = document.getElementById("fuelBar");
+    const forkPromptEl = document.getElementById("forkPrompt");
+    const chooseLeftBtn = document.getElementById("chooseLeftBtn");
+    const chooseRightBtn = document.getElementById("chooseRightBtn");
     const overlayEl = document.getElementById("overlay");
     const overlayTitleEl = document.getElementById("overlayTitle");
     const overlayTextEl = document.getElementById("overlayText");
@@ -218,264 +176,123 @@
     const overlayRestartBtn = document.getElementById("overlayRestartBtn");
 
     const MAX_FUEL = 60;
-    const ROAD_WIDTH = 62;
+    const SHARED_COST = 5;
 
-    // Top-down desert track with two forks:
-    // Start (bottom-left) -> Fork 1 -> Merge -> Fork 2 -> Finish Line (top-right)
-    const roadSegments = [
-      // Start straightaway to Fork 1
-      [
+    // Waypoint graph for Level 1:
+    // Shared start -> Fork 1 (Slow Sand 20 vs Fast Rock 30) -> Merge -> Fork 2 (Slow Sand 20 vs Fast Rock 30) -> Finish
+    const nodes = {
+      start: [
         { x: 95, y: 545 },
-        { x: 210, y: 495 },
-        { x: 270, y: 440 }
+        { x: 245, y: 465 }
       ],
-      // Fork 1 - Upper Canyon Route (shorter, tighter turns)
-      [
-        { x: 270, y: 440 },
-        { x: 255, y: 310 },
+      fork1_sand: [
+        { x: 245, y: 465 },
+        { x: 350, y: 500 },
+        { x: 465, y: 415 },
+        { x: 465, y: 295 }
+      ],
+      fork1_rock: [
+        { x: 245, y: 465 },
+        { x: 235, y: 315 },
         { x: 350, y: 245 },
-        { x: 465, y: 280 }
+        { x: 465, y: 295 }
       ],
-      // Fork 1 - Lower Dune Route (wider, smoother)
-      [
-        { x: 270, y: 440 },
-        { x: 365, y: 485 },
-        { x: 470, y: 415 },
-        { x: 465, y: 280 }
+      fork2_sand: [
+        { x: 465, y: 295 },
+        { x: 580, y: 395 },
+        { x: 760, y: 355 },
+        { x: 815, y: 215 },
+        { x: 860, y: 115 }
       ],
-      // Middle connector to Fork 2
-      [
-        { x: 465, y: 280 },
-        { x: 545, y: 275 }
-      ],
-      // Fork 2 - North Ridge Route
-      [
-        { x: 545, y: 275 },
-        { x: 615, y: 155 },
-        { x: 745, y: 135 },
-        { x: 810, y: 210 }
-      ],
-      // Fork 2 - South Oasis Route
-      [
-        { x: 545, y: 275 },
-        { x: 635, y: 390 },
-        { x: 775, y: 360 },
-        { x: 810, y: 210 }
-      ],
-      // Final stretch to Finish Line
-      [
-        { x: 810, y: 210 },
-        { x: 855, y: 115 }
+      fork2_rock: [
+        { x: 465, y: 295 },
+        { x: 565, y: 155 },
+        { x: 735, y: 135 },
+        { x: 815, y: 215 },
+        { x: 860, y: 115 }
       ]
-    ];
-
-    const finishLine = {
-      x: 855,
-      y: 115,
-      width: 68,
-      height: 22,
-      angle: -0.35
     };
 
-    // Decorative desert rocks & cacti (avoiding the road)
-    const desertProps = [
-      { type: "rock", x: 110, y: 140, r: 22 },
-      { type: "rock", x: 170, y: 220, r: 15 },
-      { type: "rock", x: 400, y: 120, r: 26 },
-      { type: "rock", x: 550, y: 530, r: 24 },
-      { type: "rock", x: 720, y: 510, r: 18 },
-      { type: "rock", x: 890, y: 450, r: 25 },
-      { type: "cactus", x: 140, y: 360, r: 10 },
-      { type: "cactus", x: 350, y: 365, r: 9 },
-      { type: "cactus", x: 480, y: 155, r: 11 },
-      { type: "cactus", x: 690, y: 265, r: 10 },
-      { type: "cactus", x: 870, y: 310, r: 11 },
-      { type: "cactus", x: 240, y: 580, r: 10 },
-      { type: "cactus", x: 620, y: 585, r: 9 }
-    ];
-
-    // Checkpoints on each fork for bonus score
-    const baseCheckpoints = [
-      { x: 315, y: 265, collected: false, points: 150 },
-      { x: 415, y: 455, collected: false, points: 150 },
-      { x: 680, y: 140, collected: false, points: 150 },
-      { x: 705, y: 375, collected: false, points: 150 }
-    ];
-
-    const keys = {};
-    let car, fuel, score, elapsedTime, gameState, startedMoving;
-    let dustParticles = [];
-    let checkpoints = [];
+    let car, fuel, score, elapsedTime, gameState;
+    let currentSegment, waypointIdx, forkIndex, waitingForFork;
     let lastTimestamp = 0;
 
     function resetGame() {
-      car = {
-        x: 95,
-        y: 545,
-        angle: -0.42,
-        speed: 0,
-        maxSpeed: 235,
-        accel: 300,
-        friction: 170,
-        turnSpeed: 3.1,
-        width: 34,
-        height: 18
-      };
+      car = { x: 95, y: 545, angle: -0.45 };
       fuel = MAX_FUEL;
       score = 0;
       elapsedTime = 0;
-      gameState = "playing"; // "playing" | "won" | "lost"
-      startedMoving = false;
-      dustParticles = [];
-      checkpoints = baseCheckpoints.map((cp) => ({ ...cp, collected: false }));
+      gameState = "playing";
+      currentSegment = "start";
+      waypointIdx = 1;
+      forkIndex = 0;
+      waitingForFork = false;
+      // Charge 5 fuel for shared road
+      fuel -= SHARED_COST;
+      forkPromptEl.classList.remove("visible");
       overlayEl.classList.remove("visible");
       updateHUD();
     }
 
-    function distToSegment(px, py, x1, y1, x2, y2) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const lenSq = dx * dx + dy * dy;
-      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
-      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
-      t = Math.max(0, Math.min(1, t));
-      const projX = x1 + t * dx;
-      const projY = y1 + t * dy;
-      return Math.hypot(px - projX, py - projY);
-    }
+    function chooseBranch(choice) {
+      if (!waitingForFork || gameState !== "playing") return;
+      const cost = choice === "sand" ? 20 : 30;
+      fuel -= cost;
+      waitingForFork = false;
+      forkPromptEl.classList.remove("visible");
 
-    function isOnRoad(x, y) {
-      const halfRoad = ROAD_WIDTH * 0.52;
-      for (const seg of roadSegments) {
-        for (let i = 0; i < seg.length - 1; i++) {
-          const d = distToSegment(x, y, seg[i].x, seg[i].y, seg[i + 1].x, seg[i + 1].y);
-          if (d <= halfRoad) return true;
-        }
+      if (forkIndex === 0) {
+        currentSegment = choice === "sand" ? "fork1_sand" : "fork1_rock";
+      } else {
+        currentSegment = choice === "sand" ? "fork2_sand" : "fork2_rock";
       }
-      return false;
-    }
-
-    function spawnDust(x, y, offRoad) {
-      dustParticles.push({
-        x: x + (Math.random() - 0.5) * 10,
-        y: y + (Math.random() - 0.5) * 10,
-        vx: (Math.random() - 0.5) * 26,
-        vy: (Math.random() - 0.5) * 26,
-        life: 0.45 + Math.random() * 0.25,
-        maxLife: 0.7,
-        size: offRoad ? 6 + Math.random() * 4 : 3 + Math.random() * 3,
-        color: offRoad ? "rgba(180, 130, 70, 0.55)" : "rgba(217, 179, 120, 0.45)"
-      });
+      waypointIdx = 1;
+      updateHUD();
     }
 
     function update(dt) {
-      if (gameState !== "playing") return;
+      if (gameState !== "playing" || waitingForFork) return;
+      elapsedTime += dt;
 
-      const forward = keys["ArrowUp"] || keys["KeyW"];
-      const backward = keys["ArrowDown"] || keys["KeyS"];
-      const left = keys["ArrowLeft"] || keys["KeyA"];
-      const right = keys["ArrowRight"] || keys["KeyD"];
+      const pts = nodes[currentSegment];
+      const target = pts[waypointIdx];
+      const dx = target.x - car.x;
+      const dy = target.y - car.y;
+      const dist = Math.hypot(dx, dy);
 
-      if (forward || backward || left || right) {
-        startedMoving = true;
-      }
+      const isRock = currentSegment.includes("rock");
+      const speed = isRock ? 230 : 145;
 
-      if (startedMoving) {
-        elapsedTime += dt;
-      }
+      if (dist <= speed * dt) {
+        car.x = target.x;
+        car.y = target.y;
+        waypointIdx++;
 
-      const onRoad = isOnRoad(car.x, car.y);
-      const effectiveMaxSpeed = onRoad ? car.maxSpeed : car.maxSpeed * 0.56;
-
-      if (forward && fuel > 0) {
-        car.speed += car.accel * dt;
-      } else if (backward && fuel > 0) {
-        car.speed -= car.accel * 0.75 * dt;
-      } else {
-        if (car.speed > 0) {
-          car.speed = Math.max(0, car.speed - car.friction * dt);
-        } else if (car.speed < 0) {
-          car.speed = Math.min(0, car.speed + car.friction * dt);
-        }
-      }
-
-      car.speed = Math.max(-effectiveMaxSpeed * 0.45, Math.min(effectiveMaxSpeed, car.speed));
-
-      // Steering scales with movement
-      if (Math.abs(car.speed) > 8) {
-        const dir = car.speed >= 0 ? 1 : -1;
-        if (left) car.angle -= car.turnSpeed * dt * dir;
-        if (right) car.angle += car.turnSpeed * dt * dir;
-      }
-
-      car.x += Math.cos(car.angle) * car.speed * dt;
-      car.y += Math.sin(car.angle) * car.speed * dt;
-
-      // Keep car inside canvas bounds
-      car.x = Math.max(20, Math.min(canvas.width - 20, car.x));
-      car.y = Math.max(20, Math.min(canvas.height - 20, car.y));
-
-      // Rock collision
-      for (const prop of desertProps) {
-        if (prop.type === "rock") {
-          const dx = car.x - prop.x;
-          const dy = car.y - prop.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = prop.r + 12;
-          if (dist < minDist && dist > 0) {
-            const push = minDist - dist;
-            car.x += (dx / dist) * push;
-            car.y += (dy / dist) * push;
-            car.speed *= 0.4;
+        if (waypointIdx >= pts.length) {
+          if (fuel < 0) {
+            fuel = 0;
+            gameState = "lost";
+            showOverlay("Out of Fuel!", `Stranded before the finish. Score: ${score}`);
+            return;
+          }
+          if (currentSegment === "start") {
+            forkIndex = 0;
+            waitingForFork = true;
+            forkPromptEl.classList.add("visible");
+          } else if (currentSegment.startsWith("fork1")) {
+            forkIndex = 1;
+            waitingForFork = true;
+            forkPromptEl.classList.add("visible");
+          } else {
+            gameState = "won";
+            score += 200;
+            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} | Score: ${score}`);
           }
         }
-      }
-
-      // Fuel consumption (60 fuel total)
-      if (Math.abs(car.speed) > 10) {
-        const burnRate = onRoad ? 3.2 : 4.6;
-        fuel = Math.max(0, fuel - burnRate * dt);
-        score += Math.round((Math.abs(car.speed) / 45) * dt * 10);
-        if (Math.random() < 0.65) {
-          const rearX = car.x - Math.cos(car.angle) * 16;
-          const rearY = car.y - Math.sin(car.angle) * 16;
-          spawnDust(rearX, rearY, !onRoad);
-        }
-      }
-
-      // Checkpoints
-      for (const cp of checkpoints) {
-        if (!cp.collected && Math.hypot(car.x - cp.x, car.y - cp.y) < 34) {
-          cp.collected = true;
-          score += cp.points;
-        }
-      }
-
-      // Dust particles
-      for (let i = dustParticles.length - 1; i >= 0; i--) {
-        const p = dustParticles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
-        if (p.life <= 0) dustParticles.splice(i, 1);
-      }
-
-      // Check Finish Line
-      if (Math.hypot(car.x - finishLine.x, car.y - finishLine.y) < 38) {
-        gameState = "won";
-        const fuelBonus = Math.round(fuel * 15);
-        const timeBonus = Math.max(0, Math.round((45 - elapsedTime) * 12));
-        score += 500 + fuelBonus + timeBonus;
-        showOverlay(
-          "Finish Line Reached!",
-          `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${Math.ceil(fuel)} | Final Score: ${score}`
-        );
-      } else if (fuel <= 0 && Math.abs(car.speed) < 5) {
-        gameState = "lost";
-        showOverlay(
-          "Out of Fuel!",
-          `You ran out of fuel at ${elapsedTime.toFixed(1)}s. Final Score: ${score}`
-        );
+      } else {
+        car.angle = Math.atan2(dy, dx);
+        car.x += (dx / dist) * speed * dt;
+        car.y += (dy / dist) * speed * dt;
       }
 
       updateHUD();
@@ -490,231 +307,81 @@
     function updateHUD() {
       scoreEl.textContent = score;
       timerEl.textContent = `${elapsedTime.toFixed(1)}s`;
-      const displayFuel = Math.ceil(fuel);
-      fuelEl.textContent = displayFuel;
+      fuelEl.textContent = Math.max(0, fuel);
       const pct = Math.max(0, Math.min(100, (fuel / MAX_FUEL) * 100));
       fuelBarEl.style.width = `${pct}%`;
-      fuelBarEl.style.backgroundColor =
-        pct > 50 ? "#22c55e" : pct > 20 ? "#f59e0b" : "#ef4444";
-    }
-
-    function drawDesert() {
-      // Base sand
-      ctx.fillStyle = "#e6bf78";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Subtle sand dunes
-      ctx.fillStyle = "rgba(210, 162, 88, 0.35)";
-      const dunes = [
-        { x: 160, y: 110, rx: 140, ry: 45, rot: -0.2 },
-        { x: 480, y: 90, rx: 170, ry: 40, rot: 0.15 },
-        { x: 780, y: 520, rx: 160, ry: 50, rot: -0.18 },
-        { x: 260, y: 560, rx: 150, ry: 40, rot: 0.1 }
-      ];
-      for (const d of dunes) {
-        ctx.save();
-        ctx.translate(d.x, d.y);
-        ctx.rotate(d.rot);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, d.rx, d.ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      fuelBarEl.style.backgroundColor = pct > 50 ? "#22c55e" : pct > 20 ? "#f59e0b" : "#ef4444";
     }
 
     function drawRoads() {
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-
-      // Outer road shoulder
-      ctx.strokeStyle = "#b58343";
-      ctx.lineWidth = ROAD_WIDTH + 10;
-      for (const seg of roadSegments) {
+      for (const [name, pts] of Object.entries(nodes)) {
+        ctx.strokeStyle = name.includes("rock") ? "#9a6b3b" : "#c99856";
+        ctx.lineWidth = 48;
         ctx.beginPath();
-        ctx.moveTo(seg[0].x, seg[0].y);
-        for (let i = 1; i < seg.length; i++) ctx.lineTo(seg[i].x, seg[i].y);
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
         ctx.stroke();
       }
-
-      // Main packed dirt road
-      ctx.strokeStyle = "#c99856";
-      ctx.lineWidth = ROAD_WIDTH;
-      for (const seg of roadSegments) {
-        ctx.beginPath();
-        ctx.moveTo(seg[0].x, seg[0].y);
-        for (let i = 1; i < seg.length; i++) ctx.lineTo(seg[i].x, seg[i].y);
-        ctx.stroke();
-      }
-
-      // Dashed center guide
-      ctx.save();
-      ctx.strokeStyle = "rgba(254, 243, 199, 0.35)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([12, 14]);
-      for (const seg of roadSegments) {
-        ctx.beginPath();
-        ctx.moveTo(seg[0].x, seg[0].y);
-        for (let i = 1; i < seg.length; i++) ctx.lineTo(seg[i].x, seg[i].y);
-        ctx.stroke();
-      }
-      ctx.restore();
     }
 
     function drawFinishLine() {
       ctx.save();
-      ctx.translate(finishLine.x, finishLine.y);
-      ctx.rotate(finishLine.angle);
-
-      const cols = 8;
-      const rows = 2;
-      const cellW = finishLine.width / cols;
-      const cellH = finishLine.height / rows;
-      const startX = -finishLine.width / 2;
-      const startY = -finishLine.height / 2;
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
+      ctx.translate(860, 115);
+      ctx.rotate(-0.35);
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 6; c++) {
           ctx.fillStyle = (r + c) % 2 === 0 ? "#111827" : "#f9fafb";
-          ctx.fillRect(startX + c * cellW, startY + r * cellH, cellW, cellH);
+          ctx.fillRect(-30 + c * 10, -10 + r * 10, 10, 10);
         }
       }
-
-      ctx.strokeStyle = "#b91c1c";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(startX, startY, finishLine.width, finishLine.height);
       ctx.restore();
     }
 
-    function drawProps() {
-      for (const prop of desertProps) {
-        if (prop.type === "rock") {
-          ctx.fillStyle = "#8c6d46";
-          ctx.beginPath();
-          ctx.arc(prop.x, prop.y, prop.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#a38257";
-          ctx.beginPath();
-          ctx.arc(prop.x - prop.r * 0.2, prop.y - prop.r * 0.2, prop.r * 0.65, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // Top-down cactus
-          ctx.fillStyle = "#2f855a";
-          ctx.beginPath();
-          ctx.arc(prop.x, prop.y, prop.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#48bb78";
-          ctx.beginPath();
-          ctx.arc(prop.x - 2, prop.y - 2, prop.r * 0.55, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Checkpoints
-      for (const cp of checkpoints) {
-        if (cp.collected) continue;
-        ctx.save();
-        ctx.fillStyle = "rgba(250, 204, 21, 0.28)";
-        ctx.beginPath();
-        ctx.arc(cp.x, cp.y, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(cp.x, cp.y, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    function drawDust() {
-      for (const p of dustParticles) {
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function drawYellowCar() {
+    function drawCar() {
       ctx.save();
       ctx.translate(car.x, car.y);
       ctx.rotate(car.angle);
-
-      const w = car.width;
-      const h = car.height;
-
-      // Shadow
-      ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-      ctx.fillRect(-w / 2 + 2, -h / 2 + 3, w, h);
-
-      // Tires
-      ctx.fillStyle = "#1f2937";
-      ctx.fillRect(-w / 2 + 3, -h / 2 - 2, 8, 4);
-      ctx.fillRect(w / 2 - 11, -h / 2 - 2, 8, 4);
-      ctx.fillRect(-w / 2 + 3, h / 2 - 2, 8, 4);
-      ctx.fillRect(w / 2 - 11, h / 2 - 2, 8, 4);
-
-      // Yellow car body
       ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.roundRect(-w / 2, -h / 2, w, h, 4);
-      ctx.fill();
-
-      // Racing stripe
+      ctx.fillRect(-16, -9, 32, 18);
       ctx.fillStyle = "#1f2937";
-      ctx.fillRect(-w / 2 + 2, -2, w - 4, 4);
-
-      // Windshield
+      ctx.fillRect(-14, -2, 28, 4);
       ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(2, -h / 2 + 3, 7, h - 6);
-
-      // Headlights
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(w / 2 - 2, -h / 2 + 2, 2, 4);
-      ctx.fillRect(w / 2 - 2, h / 2 - 6, 2, 4);
-
+      ctx.fillRect(3, -6, 6, 12);
       ctx.restore();
     }
 
     function render() {
-      drawDesert();
+      ctx.fillStyle = "#e6bf78";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRoads();
       drawFinishLine();
-      drawProps();
-      drawDust();
-      drawYellowCar();
+      drawCar();
     }
 
-    function gameLoop(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
-      lastTimestamp = timestamp;
-
+    function loop(ts) {
+      if (!lastTimestamp) lastTimestamp = ts;
+      const dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+      lastTimestamp = ts;
       update(dt);
       render();
-      requestAnimationFrame(gameLoop);
+      requestAnimationFrame(loop);
     }
 
     window.addEventListener("keydown", (e) => {
-      keys[e.code] = true;
-      if (e.code === "KeyR") {
-        resetGame();
-      }
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
-        e.preventDefault();
-      }
+      if (e.code === "KeyA" || e.code === "ArrowLeft") chooseBranch("sand");
+      if (e.code === "KeyD" || e.code === "ArrowRight") chooseBranch("rock");
+      if (e.code === "KeyR") resetGame();
     });
 
-    window.addEventListener("keyup", (e) => {
-      keys[e.code] = false;
-    });
-
+    chooseLeftBtn.addEventListener("click", () => chooseBranch("sand"));
+    chooseRightBtn.addEventListener("click", () => chooseBranch("rock"));
     restartBtn.addEventListener("click", resetGame);
     overlayRestartBtn.addEventListener("click", resetGame);
 
     resetGame();
-    requestAnimationFrame(gameLoop);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
