@@ -40,6 +40,19 @@
       gap: 10px;
       pointer-events: none;
     }
+    .level-select { display: flex; gap: 4px; pointer-events: auto; }
+    .lvl-btn {
+      background: rgba(28, 20, 13, 0.85);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lvl-btn.active { background: #f59e0b; color: #1c140d; border-color: #fbbf24; }
+    .lvl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .hud-group { display: flex; align-items: center; gap: 10px; }
     .stat {
       background: rgba(28, 20, 13, 0.85);
@@ -133,6 +146,10 @@
 
     <div class="hud">
       <div class="hud-group">
+        <div class="level-select" id="levelSelect">
+          <button class="lvl-btn active" data-lvl="1">L1</button>
+          <button class="lvl-btn" data-lvl="2" disabled>L2</button>
+        </div>
         <div class="stat"><span class="stat-label">Lvl</span><span id="levelVal">1/5</span></div>
         <div class="stat"><span class="stat-label">Score</span><span id="scoreVal">0</span></div>
         <div class="stat"><span class="stat-label">Time</span><span id="timerVal">0.0s</span></div>
@@ -164,7 +181,8 @@
     const ctx = canvas.getContext("2d");
 
     const scoreEl = document.getElementById("scoreVal");
-    const levelEl = document.getElementById("levelVal");
+    const levelSelectEl = document.getElementById("levelSelect");
+    const lvlButtons = () => Array.from(levelSelectEl.querySelectorAll(".lvl-btn"));
     const timerEl = document.getElementById("timerVal");
     const fuelEl = document.getElementById("fuelVal");
     const fuelBarEl = document.getElementById("fuelBar");
@@ -180,7 +198,15 @@
     const MAX_FUEL = 60;
     const SHARED_COST = 5;
 
-    // Waypoint graph for Level 1:
+    const levelEl = document.getElementById("levelVal");
+
+    // Level 2 canyon rocks on faster branches & tyre-track passable gaps
+    const level2Rocks = [
+      { seg: "fork1_rock", t: 0.35, laneOffset: -12, r: 13 },
+      { seg: "fork1_rock", t: 0.65, laneOffset: 12, r: 13 },
+      { seg: "fork2_rock", t: 0.35, laneOffset: 12, r: 13 },
+      { seg: "fork2_rock", t: 0.68, laneOffset: -12, r: 13 }
+    ];
     // Shared start -> Fork 1 (Slow Sand 20 vs Fast Rock 30) -> Merge -> Fork 2 (Slow Sand 20 vs Fast Rock 30) -> Finish
     const nodes = {
       start: [
@@ -313,6 +339,11 @@
 
     function updateHUD() {
       levelEl.textContent = `${currentLevel}/5`;
+      lvlButtons().forEach((b) => {
+        const l = Number(b.dataset.lvl);
+        b.disabled = l > unlockedLevel;
+        b.classList.toggle("active", l === currentLevel);
+      });
       scoreEl.textContent = score;
       timerEl.textContent = `${elapsedTime.toFixed(1)}s`;
       fuelEl.textContent = Math.max(0, fuel);
@@ -378,10 +409,42 @@
       }
     }
 
+    function drawLevel2Canyon() {
+      if (currentLevel !== 2) return;
+      // Tyre tracks marking passable gaps on faster branches
+      ctx.save();
+      ctx.strokeStyle = "rgba(68, 44, 22, 0.38)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 7]);
+      for (const segName of ["fork1_rock", "fork2_rock"]) {
+        const pts = nodes[segName];
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y + 8);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rocks on faster branches
+      for (const rk of level2Rocks) {
+        const pts = nodes[rk.seg];
+        const idx = Math.min(pts.length - 2, Math.floor(rk.t * (pts.length - 1)));
+        const localT = rk.t * (pts.length - 1) - idx;
+        const p1 = pts[idx], p2 = pts[idx + 1];
+        const rx = p1.x + (p2.x - p1.x) * localT;
+        const ry = p1.y + (p2.y - p1.y) * localT + rk.laneOffset;
+        ctx.fillStyle = "#785a38";
+        ctx.beginPath();
+        ctx.arc(rx, ry, rk.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     function render() {
       ctx.fillStyle = "#e6bf78";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRoads();
+      drawLevel2Canyon();
       drawRouteLabels();
       drawFinishLine();
       drawCar();
@@ -406,6 +469,16 @@
     chooseRightBtn.addEventListener("click", () => chooseBranch("rock"));
     restartBtn.addEventListener("click", resetGame);
     overlayRestartBtn.addEventListener("click", resetGame);
+
+    lvlButtons().forEach((b) => {
+      b.addEventListener("click", () => {
+        const l = Number(b.dataset.lvl);
+        if (l <= unlockedLevel) {
+          currentLevel = l;
+          resetGame();
+        }
+      });
+    });
 
     resetGame();
     requestAnimationFrame(loop);
