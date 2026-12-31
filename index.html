@@ -386,6 +386,21 @@
       updateHUD();
     }
 
+    function showForkPrompt() {
+      if (currentLevel >= 3) {
+        let fastCost = 20;
+        let gateTag = "";
+        if (forkIndex === 1 && gatesOpen.fork2) { fastCost = 14; gateTag = " ◆"; }
+        if (forkIndex === 2 && gatesOpen.fork3) { fastCost = 14; gateTag = " ★"; }
+        chooseLeftBtn.textContent = "A: Fallback Sand (14)";
+        chooseRightBtn.textContent = `D: Shortcut${gateTag} (${fastCost})`;
+      } else {
+        chooseLeftBtn.textContent = "A: Slow Sand (20)";
+        chooseRightBtn.textContent = "D: Fast Rock (30)";
+      }
+      forkPromptEl.classList.add("visible");
+    }
+
     function update(dt) {
       if (gameState !== "playing" || waitingForFork) return;
       elapsedTime += dt;
@@ -422,15 +437,15 @@
           if (currentSegment === "start") {
             forkIndex = 0;
             waitingForFork = true;
-            forkPromptEl.classList.add("visible");
+            showForkPrompt();
           } else if (currentSegment.startsWith("fork1")) {
             forkIndex = 1;
             waitingForFork = true;
-            forkPromptEl.classList.add("visible");
+            showForkPrompt();
           } else if (currentLevel >= 3 && currentSegment.startsWith("fork2")) {
             forkIndex = 2;
             waitingForFork = true;
-            forkPromptEl.classList.add("visible");
+            showForkPrompt();
           } else {
             gameState = "won";
             const fuelBonus = fuel * 5;
@@ -594,11 +609,33 @@
       }
     }
 
+    function drawLevel3Gates() {
+      if (currentLevel < 3) return;
+      ctx.font = "bold 16px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const items = [
+        { x: 275, y: 540, sym: "◆", open: gatesOpen.fork2, isPad: true },
+        { x: 445, y: 325, sym: "◆", open: gatesOpen.fork2, isPad: false },
+        { x: 455, y: 515, sym: "★", open: gatesOpen.fork3, isPad: true },
+        { x: 660, y: 215, sym: "★", open: gatesOpen.fork3, isPad: false }
+      ];
+      for (const it of items) {
+        ctx.fillStyle = it.open ? "#22c55e" : (it.isPad ? "#f59e0b" : "#ef4444");
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1c140d";
+        ctx.fillText(it.sym, it.x, it.y + 1);
+      }
+    }
+
     function render() {
       ctx.fillStyle = "#e6bf78";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRoads();
       drawLevel2Canyon();
+      drawLevel3Gates();
       drawRouteLabels();
       drawFinishLine();
       drawCar();
