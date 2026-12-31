@@ -20,7 +20,6 @@ def simulate_level2(fork1, fork2, rock_contacts):
     return {"won": True, "fuel": fuel, "score": 200 + fuel * 5 + clean_bonus}
 
 def simulate_level3(choices, hit_pad1=False, hit_pad2=False):
-    # 52 tank, 4 shared, 14 fallback or 20 fast (14 if gate opened by pad)
     fuel = 52 - 4
     gate2_open = hit_pad1 and choices[0] == "cheap"
     gate3_open = hit_pad2 and choices[1] == "cheap"
@@ -28,24 +27,30 @@ def simulate_level3(choices, hit_pad1=False, hit_pad2=False):
         if ch == "cheap":
             fuel -= 14
         else:
-            if idx == 1 and gate2_open:
-                fuel -= 14
-            elif idx == 2 and gate3_open:
+            if (idx == 1 and gate2_open) or (idx == 2 and gate3_open):
                 fuel -= 14
             else:
                 fuel -= 20
     return {"won": fuel >= 0, "fuel": fuel, "used": 52 - fuel}
 
-# Level 1 & 2
+def is_storm(t):
+    return (t % 13) >= 8
+
+def quoted_cost_l4(choice, confirm_time, gate_open=False):
+    if choice == "cheap":
+        return 14
+    base = 14 if gate_open else 20
+    return base + (3 if is_storm(confirm_time) else 0)
+
+# Level 1-3
 assert simulate_level1("sand", "sand")["fuel"] == 15
 assert not simulate_level1("rock", "rock")["won"]
 assert simulate_level2("sand", "sand", [])["score"] == 375
 assert simulate_level2("sand", "rock", ["r1", "r1"])["fuel"] == 2
+assert simulate_level3(["cheap", "cheap", "cheap"], False, False)["used"] == 46
+assert simulate_level3(["cheap", "fast", "fast"], True, False)["used"] == 52
 
-# Level 3: 46-unit route with all gates closed
-r_closed = simulate_level3(["cheap", "cheap", "cheap"], False, False)
-assert r_closed["won"] and r_closed["used"] == 46 and r_closed["fuel"] == 6
-# Pad-assisted shortcut
-r_pads = simulate_level3(["cheap", "fast", "fast"], True, False)
-assert r_pads["won"] and r_pads["used"] == 52  # 4 + 14 + 14 + 20 = 52
-print("P12 tests passed!")
+# Level 4: same branch before storm (t=7.5) vs during storm (t=9.0); confirmed cost locked
+assert quoted_cost_l4("fast", 7.5) == 20
+assert quoted_cost_l4("fast", 9.0) == 23
+print("P16 tests passed!")

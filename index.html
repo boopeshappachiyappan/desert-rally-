@@ -472,6 +472,7 @@
             if (currentLevel === 1 && unlockedLevel < 2) unlockedLevel = 2;
             if (currentLevel === 2 && unlockedLevel < 3) unlockedLevel = 3;
             if (currentLevel === 3 && unlockedLevel < 4) unlockedLevel = 4;
+            if (currentLevel === 4 && unlockedLevel < 5) unlockedLevel = 5;
             overlayRestartBtn.textContent = "Retry";
             const cleanText = cleanBonus > 0 ? ` | Clean Run +100!` : "";
             const speedText = speedBonus > 0 ? ` | Under 45s +100!` : "";
