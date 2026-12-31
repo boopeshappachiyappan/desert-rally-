@@ -420,8 +420,22 @@
       forkPromptEl.classList.add("visible");
     }
 
+    function getSegmentLength(segName) {
+      const pts = getActiveNodes()[segName];
+      let len = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      }
+      return len;
+    }
+
     function update(dt) {
-      if (gameState !== "playing" || waitingForFork) return;
+      if (gameState !== "playing") return;
+      if (waitingForFork) {
+        if (currentLevel === 5) elapsedTime += dt;
+        updateHUD();
+        return;
+      }
       elapsedTime += dt;
 
       const pts = getActiveNodes()[currentSegment];
@@ -432,6 +446,12 @@
 
       const isRock = currentSegment.includes("rock") || currentSegment.includes("fast");
       let speed = isRock ? 230 : 145;
+      if (currentLevel === 5) {
+        const segLen = getSegmentLength(currentSegment);
+        if (currentSegment === "start") speed = segLen / 3.5; // < 5s shared
+        else if (isRock) speed = segLen / 10.0; // 10s unlocked shortcut
+        else speed = segLen / 18.0; // 18s slow road
+      }
       if (slowTimer > 0) {
         slowTimer -= dt;
         speed *= 0.55;
