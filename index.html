@@ -431,6 +431,13 @@
 
     function update(dt) {
       if (gameState !== "playing") return;
+      if (currentLevel === 5 && elapsedTime > DEADLINE_L5) {
+        gameState = "lost";
+        forkPromptEl.classList.remove("visible");
+        showOverlay("Sunset!", `Night fell before the finish (${elapsedTime.toFixed(1)}s). Score: ${score}`);
+        return;
+      }
+
       if (waitingForFork) {
         if (currentLevel === 5) elapsedTime += dt;
         updateHUD();
@@ -702,6 +709,31 @@
       ctx.restore();
     }
 
+    function drawLevel5Sunset() {
+      if (currentLevel !== 5) return;
+      const rem = Math.max(0, DEADLINE_L5 - elapsedTime);
+      const progress = Math.min(1, elapsedTime / DEADLINE_L5);
+      // Setting sun
+      const sunX = 870;
+      const sunY = 45 + progress * 75;
+      ctx.save();
+      ctx.fillStyle = `rgba(251, 146, 60, ${1 - progress * 0.4})`;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+      ctx.fill();
+      // Dusk tint
+      ctx.fillStyle = `rgba(28, 20, 13, ${progress * 0.42})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Remaining time badge
+      ctx.fillStyle = "rgba(28, 20, 13, 0.85)";
+      ctx.fillRect(14, 86, 175, 24);
+      ctx.fillStyle = rem < 10 ? "#ef4444" : "#fde68a";
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Sunset: ${rem.toFixed(1)}s left`, 101, 102);
+      ctx.restore();
+    }
+
     function render() {
       ctx.fillStyle = "#e6bf78";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -712,6 +744,7 @@
       drawRouteLabels();
       drawFinishLine();
       drawCar();
+      drawLevel5Sunset();
     }
 
     function loop(ts) {
@@ -725,6 +758,13 @@
     }
 
     window.addEventListener("keydown", (e) => {
+      if (currentLevel === 5 && elapsedTime > DEADLINE_L5) {
+        gameState = "lost";
+        forkPromptEl.classList.remove("visible");
+        showOverlay("Sunset!", `Night fell before the finish (${elapsedTime.toFixed(1)}s). Score: ${score}`);
+        return;
+      }
+
       if (waitingForFork) {
         if (e.code === "KeyA" || e.code === "ArrowLeft") chooseBranch("sand");
         if (e.code === "KeyD" || e.code === "ArrowRight") chooseBranch("rock");
