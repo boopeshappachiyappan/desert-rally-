@@ -250,6 +250,7 @@
     let steerDir = 0;
     let slowTimer = 0;
     let hitRocks = new Set();
+    let fuelFlashTimer = 0;
     let isDragging = false;
     let dragStartX = 0;
 
@@ -267,6 +268,7 @@
       steerDir = 0;
       slowTimer = 0;
       hitRocks = new Set();
+      fuelFlashTimer = 0;
       // Charge 5 fuel for shared road
       fuel -= SHARED_COST;
       forkPromptEl.classList.remove("visible");
@@ -334,10 +336,12 @@
           } else {
             gameState = "won";
             const fuelBonus = fuel * 5;
-            score += 200 + fuelBonus;
+            const cleanBonus = (currentLevel === 2 && hitRocks.size === 0) ? 100 : 0;
+            score += 200 + fuelBonus + cleanBonus;
             if (unlockedLevel < 2) unlockedLevel = 2;
             overlayRestartBtn.textContent = "Retry";
-            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts) | Level 2 Unlocked! | Score: ${score}`);
+            const cleanText = cleanBonus > 0 ? ` | Clean Run +100!` : "";
+            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts)${cleanText} | Score: ${score}`);
           }
         }
       } else {
@@ -360,6 +364,7 @@
             hitRocks.add(idx);
             fuel = Math.max(0, fuel - 3);
             slowTimer = 0.8;
+            fuelFlashTimer = 0.35;
           }
         });
       }
@@ -374,6 +379,11 @@
     }
 
     function updateHUD() {
+      if (fuelFlashTimer > 0) {
+        fuelEl.style.color = "#ef4444";
+      } else {
+        fuelEl.style.color = "#fef3c7";
+      }
       levelEl.textContent = `${currentLevel}/5`;
       lvlButtons().forEach((b) => {
         const l = Number(b.dataset.lvl);
@@ -490,6 +500,7 @@
       if (!lastTimestamp) lastTimestamp = ts;
       const dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
       lastTimestamp = ts;
+      if (fuelFlashTimer > 0) fuelFlashTimer = Math.max(0, fuelFlashTimer - dt);
       update(dt);
       render();
       requestAnimationFrame(loop);
