@@ -285,8 +285,9 @@
             forkPromptEl.classList.add("visible");
           } else {
             gameState = "won";
-            score += 200;
-            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} | Score: ${score}`);
+            const fuelBonus = fuel * 5;
+            score += 200 + fuelBonus;
+            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts) | Score: ${score}`);
           }
         }
       } else {
@@ -352,10 +353,29 @@
       ctx.restore();
     }
 
+    function drawRouteLabels() {
+      ctx.font = "bold 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      const labels = [
+        { x: 170, y: 530, text: "Shared: 5" },
+        { x: 350, y: 525, text: "Sand: 20" },
+        { x: 310, y: 230, text: "Rock: 30" },
+        { x: 660, y: 405, text: "Sand: 20" },
+        { x: 650, y: 120, text: "Rock: 30" }
+      ];
+      for (const l of labels) {
+        ctx.fillStyle = "rgba(28, 20, 13, 0.78)";
+        ctx.fillRect(l.x - 38, l.y - 12, 76, 20);
+        ctx.fillStyle = "#fde68a";
+        ctx.fillText(l.text, l.x, l.y + 3);
+      }
+    }
+
     function render() {
       ctx.fillStyle = "#e6bf78";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRoads();
+      drawRouteLabels();
       drawFinishLine();
       drawCar();
     }
