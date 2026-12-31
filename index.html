@@ -292,6 +292,7 @@
     let slowTimer = 0;
     let hitRocks = new Set();
     let fuelFlashTimer = 0;
+    let gatesOpen = { fork2: false, fork3: false };
     let isDragging = false;
     let dragStartX = 0;
 
@@ -319,24 +320,47 @@
       slowTimer = 0;
       hitRocks = new Set();
       fuelFlashTimer = 0;
+      gatesOpen = { fork2: false, fork3: false };
       // Charge shared road cost (5 for L1/L2, 4 for L3+)
       fuel -= currentLevel >= 3 ? 4 : SHARED_COST;
       forkPromptEl.classList.remove("visible");
       overlayEl.classList.remove("visible");
+      if (currentLevel >= 3) {
+        if (currentSegment === "fork1_cheap" && Math.hypot(car.x - 275, car.y - 540) < 22) {
+          gatesOpen.fork2 = true;
+        }
+        if (currentSegment === "fork2_cheap" && Math.hypot(car.x - 455, car.y - 515) < 22) {
+          gatesOpen.fork3 = true;
+        }
+      }
+
       updateHUD();
     }
 
     function chooseBranch(choice) {
       if (!waitingForFork || gameState !== "playing") return;
       if (currentLevel >= 3) {
-        const cost = choice === "sand" ? 14 : 20;
+        let cost = choice === "sand" ? 14 : 20;
+        if (choice === "rock") {
+          if (forkIndex === 1 && gatesOpen.fork2) cost = 14;
+          if (forkIndex === 2 && gatesOpen.fork3) cost = 14;
+        }
         fuel -= cost;
         waitingForFork = false;
         forkPromptEl.classList.remove("visible");
         const prefix = `fork${forkIndex + 1}_`;
         currentSegment = prefix + (choice === "sand" ? "cheap" : "fast");
         waypointIdx = 1;
-        updateHUD();
+        if (currentLevel >= 3) {
+        if (currentSegment === "fork1_cheap" && Math.hypot(car.x - 275, car.y - 540) < 22) {
+          gatesOpen.fork2 = true;
+        }
+        if (currentSegment === "fork2_cheap" && Math.hypot(car.x - 455, car.y - 515) < 22) {
+          gatesOpen.fork3 = true;
+        }
+      }
+
+      updateHUD();
         return;
       }
       const cost = choice === "sand" ? 20 : 30;
@@ -350,6 +374,15 @@
         currentSegment = choice === "sand" ? "fork2_sand" : "fork2_rock";
       }
       waypointIdx = 1;
+      if (currentLevel >= 3) {
+        if (currentSegment === "fork1_cheap" && Math.hypot(car.x - 275, car.y - 540) < 22) {
+          gatesOpen.fork2 = true;
+        }
+        if (currentSegment === "fork2_cheap" && Math.hypot(car.x - 455, car.y - 515) < 22) {
+          gatesOpen.fork3 = true;
+        }
+      }
+
       updateHUD();
     }
 
@@ -433,6 +466,15 @@
             fuelFlashTimer = 0.35;
           }
         });
+      }
+
+      if (currentLevel >= 3) {
+        if (currentSegment === "fork1_cheap" && Math.hypot(car.x - 275, car.y - 540) < 22) {
+          gatesOpen.fork2 = true;
+        }
+        if (currentSegment === "fork2_cheap" && Math.hypot(car.x - 455, car.y - 515) < 22) {
+          gatesOpen.fork3 = true;
+        }
       }
 
       updateHUD();
