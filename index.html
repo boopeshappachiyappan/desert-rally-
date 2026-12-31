@@ -149,6 +149,7 @@
         <div class="level-select" id="levelSelect">
           <button class="lvl-btn active" data-lvl="1">L1</button>
           <button class="lvl-btn" data-lvl="2" disabled>L2</button>
+          <button class="lvl-btn" data-lvl="3" disabled>L3</button>
         </div>
         <div class="stat"><span class="stat-label">Lvl</span><span id="levelVal">1/5</span></div>
         <div class="stat"><span class="stat-label">Score</span><span id="scoreVal">0</span></div>
@@ -199,6 +200,46 @@
     const SHARED_COST = 5;
 
     const levelEl = document.getElementById("levelVal");
+
+    // Level 3: Three-fork Switchback Ridge (52 tank, 4 shared, 14 or 20 per branch)
+    const nodesL3 = {
+      start: [
+        { x: 80, y: 540 },
+        { x: 200, y: 480 }
+      ],
+      fork1_cheap: [
+        { x: 200, y: 480 },
+        { x: 275, y: 540 },
+        { x: 365, y: 440 }
+      ],
+      fork1_fast: [
+        { x: 200, y: 480 },
+        { x: 255, y: 375 },
+        { x: 365, y: 440 }
+      ],
+      fork2_cheap: [
+        { x: 365, y: 440 },
+        { x: 455, y: 515 },
+        { x: 560, y: 370 }
+      ],
+      fork2_fast: [
+        { x: 365, y: 440 },
+        { x: 445, y: 325 },
+        { x: 560, y: 370 }
+      ],
+      fork3_cheap: [
+        { x: 560, y: 370 },
+        { x: 675, y: 440 },
+        { x: 795, y: 270 },
+        { x: 860, y: 115 }
+      ],
+      fork3_fast: [
+        { x: 560, y: 370 },
+        { x: 660, y: 215 },
+        { x: 770, y: 175 },
+        { x: 860, y: 115 }
+      ]
+    };
 
     // Level 2 canyon rocks on faster branches & tyre-track passable gaps
     const level2Rocks = [
@@ -254,9 +295,18 @@
     let isDragging = false;
     let dragStartX = 0;
 
+    function getActiveNodes() {
+      return currentLevel >= 3 ? nodesL3 : nodes;
+    }
+
+    function getMaxFuel() {
+      return currentLevel >= 3 ? 52 : MAX_FUEL;
+    }
+
     function resetGame() {
-      car = { x: 95, y: 545, angle: -0.45 };
-      fuel = MAX_FUEL;
+      const activeNodes = getActiveNodes();
+      car = { x: activeNodes.start[0].x, y: activeNodes.start[0].y, angle: -0.45 };
+      fuel = getMaxFuel();
       score = 0;
       elapsedTime = 0;
       gameState = "playing";
@@ -269,8 +319,8 @@
       slowTimer = 0;
       hitRocks = new Set();
       fuelFlashTimer = 0;
-      // Charge 5 fuel for shared road
-      fuel -= SHARED_COST;
+      // Charge shared road cost (5 for L1/L2, 4 for L3+)
+      fuel -= currentLevel >= 3 ? 4 : SHARED_COST;
       forkPromptEl.classList.remove("visible");
       overlayEl.classList.remove("visible");
       updateHUD();
@@ -278,6 +328,17 @@
 
     function chooseBranch(choice) {
       if (!waitingForFork || gameState !== "playing") return;
+      if (currentLevel >= 3) {
+        const cost = choice === "sand" ? 14 : 20;
+        fuel -= cost;
+        waitingForFork = false;
+        forkPromptEl.classList.remove("visible");
+        const prefix = `fork${forkIndex + 1}_`;
+        currentSegment = prefix + (choice === "sand" ? "cheap" : "fast");
+        waypointIdx = 1;
+        updateHUD();
+        return;
+      }
       const cost = choice === "sand" ? 20 : 30;
       fuel -= cost;
       waitingForFork = false;
@@ -296,13 +357,13 @@
       if (gameState !== "playing" || waitingForFork) return;
       elapsedTime += dt;
 
-      const pts = nodes[currentSegment];
+      const pts = getActiveNodes()[currentSegment];
       const target = pts[waypointIdx];
       const dx = target.x - car.x;
       const dy = target.y - car.y;
       const dist = Math.hypot(dx, dy);
 
-      const isRock = currentSegment.includes("rock");
+      const isRock = currentSegment.includes("rock") || currentSegment.includes("fast");
       let speed = isRock ? 230 : 145;
       if (slowTimer > 0) {
         slowTimer -= dt;
@@ -331,6 +392,10 @@
             forkPromptEl.classList.add("visible");
           } else if (currentSegment.startsWith("fork1")) {
             forkIndex = 1;
+            waitingForFork = true;
+            forkPromptEl.classList.add("visible");
+          } else if (currentLevel >= 3 && currentSegment.startsWith("fork2")) {
+            forkIndex = 2;
             waitingForFork = true;
             forkPromptEl.classList.add("visible");
           } else {
@@ -394,7 +459,7 @@
       scoreEl.textContent = score;
       timerEl.textContent = `${elapsedTime.toFixed(1)}s`;
       fuelEl.textContent = Math.max(0, fuel);
-      const pct = Math.max(0, Math.min(100, (fuel / MAX_FUEL) * 100));
+      const pct = Math.max(0, Math.min(100, (fuel / getMaxFuel()) * 100));
       fuelBarEl.style.width = `${pct}%`;
       fuelBarEl.style.backgroundColor = pct > 50 ? "#22c55e" : pct > 20 ? "#f59e0b" : "#ef4444";
     }
@@ -402,8 +467,8 @@
     function drawRoads() {
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      for (const [name, pts] of Object.entries(nodes)) {
-        ctx.strokeStyle = name.includes("rock") ? "#9a6b3b" : "#c99856";
+      for (const [name, pts] of Object.entries(getActiveNodes())) {
+        ctx.strokeStyle = (name.includes("rock") || name.includes("fast")) ? "#9a6b3b" : "#c99856";
         ctx.lineWidth = 48;
         ctx.beginPath();
         ctx.moveTo(pts[0].x, pts[0].y);
