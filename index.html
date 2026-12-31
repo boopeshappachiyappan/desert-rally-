@@ -246,6 +246,12 @@
     let lastTimestamp = 0;
     let currentLevel = 1;
     let unlockedLevel = 1;
+    let laneOffset = 0;
+    let steerDir = 0;
+    let slowTimer = 0;
+    let hitRocks = new Set();
+    let isDragging = false;
+    let dragStartX = 0;
 
     function resetGame() {
       car = { x: 95, y: 545, angle: -0.45 };
@@ -257,6 +263,10 @@
       waypointIdx = 1;
       forkIndex = 0;
       waitingForFork = false;
+      laneOffset = 0;
+      steerDir = 0;
+      slowTimer = 0;
+      hitRocks = new Set();
       // Charge 5 fuel for shared road
       fuel -= SHARED_COST;
       forkPromptEl.classList.remove("visible");
@@ -291,7 +301,15 @@
       const dist = Math.hypot(dx, dy);
 
       const isRock = currentSegment.includes("rock");
-      const speed = isRock ? 230 : 145;
+      let speed = isRock ? 230 : 145;
+      if (slowTimer > 0) {
+        slowTimer -= dt;
+        speed *= 0.55;
+      }
+
+      if (currentLevel === 2 && !waitingForFork) {
+        laneOffset = Math.max(-18, Math.min(18, laneOffset + steerDir * 65 * dt));
+      }
 
       if (dist <= speed * dt) {
         car.x = target.x;
@@ -326,6 +344,24 @@
         car.angle = Math.atan2(dy, dx);
         car.x += (dx / dist) * speed * dt;
         car.y += (dy / dist) * speed * dt;
+      }
+
+      if (currentLevel === 2) {
+        const carDrawY = car.y + laneOffset;
+        level2Rocks.forEach((rk, idx) => {
+          if (hitRocks.has(idx) || rk.seg !== currentSegment) return;
+          const pts2 = nodes[rk.seg];
+          const sIdx = Math.min(pts2.length - 2, Math.floor(rk.t * (pts2.length - 1)));
+          const localT = rk.t * (pts2.length - 1) - sIdx;
+          const p1 = pts2[sIdx], p2 = pts2[sIdx + 1];
+          const rx = p1.x + (p2.x - p1.x) * localT;
+          const ry = p1.y + (p2.y - p1.y) * localT + rk.laneOffset;
+          if (Math.hypot(car.x - rx, carDrawY - ry) < rk.r + 11) {
+            hitRocks.add(idx);
+            fuel = Math.max(0, fuel - 3);
+            slowTimer = 0.8;
+          }
+        });
       }
 
       updateHUD();
@@ -380,7 +416,7 @@
 
     function drawCar() {
       ctx.save();
-      ctx.translate(car.x, car.y);
+      ctx.translate(car.x, car.y + (currentLevel === 2 ? laneOffset : 0));
       ctx.rotate(car.angle);
       ctx.fillStyle = "#facc15";
       ctx.fillRect(-16, -9, 32, 18);
@@ -460,10 +496,31 @@
     }
 
     window.addEventListener("keydown", (e) => {
-      if (e.code === "KeyA" || e.code === "ArrowLeft") chooseBranch("sand");
-      if (e.code === "KeyD" || e.code === "ArrowRight") chooseBranch("rock");
+      if (waitingForFork) {
+        if (e.code === "KeyA" || e.code === "ArrowLeft") chooseBranch("sand");
+        if (e.code === "KeyD" || e.code === "ArrowRight") chooseBranch("rock");
+      } else if (currentLevel === 2) {
+        if (e.code === "ArrowLeft" || e.code === "KeyA") steerDir = -1;
+        if (e.code === "ArrowRight" || e.code === "KeyD") steerDir = 1;
+      }
       if (e.code === "KeyR") resetGame();
     });
+
+    window.addEventListener("keyup", (e) => {
+      if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) steerDir = 0;
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      dragStartX = e.clientX;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging || currentLevel !== 2 || waitingForFork) return;
+      const dx = e.clientX - dragStartX;
+      dragStartX = e.clientX;
+      laneOffset = Math.max(-18, Math.min(18, laneOffset + dx * 0.45));
+    });
+    window.addEventListener("pointerup", () => { isDragging = false; });
 
     chooseLeftBtn.addEventListener("click", () => chooseBranch("sand"));
     chooseRightBtn.addEventListener("click", () => chooseBranch("rock"));
