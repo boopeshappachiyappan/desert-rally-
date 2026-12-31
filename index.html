@@ -133,6 +133,7 @@
 
     <div class="hud">
       <div class="hud-group">
+        <div class="stat"><span class="stat-label">Lvl</span><span id="levelVal">1/5</span></div>
         <div class="stat"><span class="stat-label">Score</span><span id="scoreVal">0</span></div>
         <div class="stat"><span class="stat-label">Time</span><span id="timerVal">0.0s</span></div>
         <div class="stat">
@@ -163,6 +164,7 @@
     const ctx = canvas.getContext("2d");
 
     const scoreEl = document.getElementById("scoreVal");
+    const levelEl = document.getElementById("levelVal");
     const timerEl = document.getElementById("timerVal");
     const fuelEl = document.getElementById("fuelVal");
     const fuelBarEl = document.getElementById("fuelBar");
@@ -216,6 +218,8 @@
     let car, fuel, score, elapsedTime, gameState;
     let currentSegment, waypointIdx, forkIndex, waitingForFork;
     let lastTimestamp = 0;
+    let currentLevel = 1;
+    let unlockedLevel = 1;
 
     function resetGame() {
       car = { x: 95, y: 545, angle: -0.45 };
@@ -287,7 +291,9 @@
             gameState = "won";
             const fuelBonus = fuel * 5;
             score += 200 + fuelBonus;
-            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts) | Score: ${score}`);
+            if (unlockedLevel < 2) unlockedLevel = 2;
+            overlayRestartBtn.textContent = "Retry";
+            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts) | Level 2 Unlocked! | Score: ${score}`);
           }
         }
       } else {
@@ -306,6 +312,7 @@
     }
 
     function updateHUD() {
+      levelEl.textContent = `${currentLevel}/5`;
       scoreEl.textContent = score;
       timerEl.textContent = `${elapsedTime.toFixed(1)}s`;
       fuelEl.textContent = Math.max(0, fuel);
