@@ -345,7 +345,11 @@
         if (choice === "rock") {
           if (forkIndex === 1 && gatesOpen.fork2) cost = 14;
           if (forkIndex === 2 && gatesOpen.fork3) cost = 14;
+          if (currentLevel >= 4 && getWeatherState(elapsedTime).isStorm) {
+            cost += 3;
+          }
         }
+        // Lock the quoted cost immediately on confirmation
         fuel -= cost;
         waitingForFork = false;
         forkPromptEl.classList.remove("visible");
@@ -387,14 +391,26 @@
       updateHUD();
     }
 
+    function getWeatherState(t) {
+      const cycle = t % 13;
+      if (cycle < 8) {
+        return { isStorm: false, remaining: 8 - cycle };
+      }
+      return { isStorm: true, remaining: 13 - cycle };
+    }
+
     function showForkPrompt() {
       if (currentLevel >= 3) {
         let fastCost = 20;
         let gateTag = "";
         if (forkIndex === 1 && gatesOpen.fork2) { fastCost = 14; gateTag = " ◆"; }
         if (forkIndex === 2 && gatesOpen.fork3) { fastCost = 14; gateTag = " ★"; }
-        chooseLeftBtn.textContent = "A: Fallback Sand (14)";
-        chooseRightBtn.textContent = `D: Shortcut${gateTag} (${fastCost})`;
+        if (currentLevel >= 4 && getWeatherState(elapsedTime).isStorm) {
+          fastCost += 3;
+          gateTag += " +Storm";
+        }
+        chooseLeftBtn.textContent = "A: Sheltered Sand (14)";
+        chooseRightBtn.textContent = `D: Exposed${gateTag} (${fastCost})`;
       } else {
         chooseLeftBtn.textContent = "A: Slow Sand (20)";
         chooseRightBtn.textContent = "D: Fast Rock (30)";
