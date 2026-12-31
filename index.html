@@ -296,6 +296,7 @@
     let hitRocks = new Set();
     let fuelFlashTimer = 0;
     let gatesOpen = { fork2: false, fork3: false };
+    let routeHistory = [];
     let isDragging = false;
     let dragStartX = 0;
 
@@ -324,6 +325,7 @@
       hitRocks = new Set();
       fuelFlashTimer = 0;
       gatesOpen = { fork2: false, fork3: false };
+      routeHistory = [];
       // Charge shared road cost (5 for L1/L2, 4 for L3+)
       fuel -= currentLevel >= 3 ? 4 : SHARED_COST;
       forkPromptEl.classList.remove("visible");
@@ -353,6 +355,7 @@
         }
         // Lock the quoted cost immediately on confirmation
         fuel -= cost;
+        routeHistory.push(choice === "sand" ? "Sand" : "Shortcut");
         waitingForFork = false;
         forkPromptEl.classList.remove("visible");
         const prefix = `fork${forkIndex + 1}_`;
@@ -502,10 +505,11 @@
             if (currentLevel === 2 && unlockedLevel < 3) unlockedLevel = 3;
             if (currentLevel === 3 && unlockedLevel < 4) unlockedLevel = 4;
             if (currentLevel === 4 && unlockedLevel < 5) unlockedLevel = 5;
-            overlayRestartBtn.textContent = "Retry";
+            overlayRestartBtn.textContent = currentLevel === 5 ? "Replay" : "Retry";
             const cleanText = cleanBonus > 0 ? ` | Clean Run +100!` : "";
             const speedText = speedBonus > 0 ? ` | Under 45s +100!` : "";
-            showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts)${cleanText}${speedText} | Score: ${score}`);
+            const pathText = (currentLevel === 5 && routeHistory.length) ? ` | Path: ${routeHistory.join(" → ")}` : "";
+            showOverlay(currentLevel === 5 ? "Rally Complete!" : "Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts)${cleanText}${speedText}${pathText} | Score: ${score}`);
           }
         }
       } else {
