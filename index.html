@@ -150,6 +150,7 @@
           <button class="lvl-btn active" data-lvl="1">L1</button>
           <button class="lvl-btn" data-lvl="2" disabled>L2</button>
           <button class="lvl-btn" data-lvl="3" disabled>L3</button>
+          <button class="lvl-btn" data-lvl="4" disabled>L4</button>
         </div>
         <div class="stat"><span class="stat-label">Lvl</span><span id="levelVal">1/5</span></div>
         <div class="stat"><span class="stat-label">Score</span><span id="scoreVal">0</span></div>
@@ -631,12 +632,25 @@
       }
     }
 
+    function drawLevel4Corridor() {
+      if (currentLevel < 4) return;
+      ctx.save();
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(28, 20, 13, 0.72)";
+      ctx.fillRect(14, 56, 210, 24);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText("Exposed: Fast | Sheltered: Sand", 119, 72);
+      ctx.restore();
+    }
+
     function render() {
       ctx.fillStyle = "#e6bf78";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRoads();
       drawLevel2Canyon();
       drawLevel3Gates();
+      drawLevel4Corridor();
       drawRouteLabels();
       drawFinishLine();
       drawCar();
