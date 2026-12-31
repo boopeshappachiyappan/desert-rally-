@@ -453,6 +453,7 @@
             score += 200 + fuelBonus + cleanBonus;
             if (currentLevel === 1 && unlockedLevel < 2) unlockedLevel = 2;
             if (currentLevel === 2 && unlockedLevel < 3) unlockedLevel = 3;
+            if (currentLevel === 3 && unlockedLevel < 4) unlockedLevel = 4;
             overlayRestartBtn.textContent = "Retry";
             const cleanText = cleanBonus > 0 ? ` | Clean Run +100!` : "";
             showOverlay("Finish!", `Time: ${elapsedTime.toFixed(1)}s | Fuel Left: ${fuel} (+${fuelBonus} pts)${cleanText} | Score: ${score}`);
